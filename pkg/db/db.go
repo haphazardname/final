@@ -27,12 +27,6 @@ var (
 // Init инициализирует базу данных, создавая таблицу, если она не существует.
 func Init(dbFile string) error {
 
-	// Получаем путь к файлу базы данных из переменной окружения
-	//dbFile := os.Getenv("TODO_DBFILE")
-	//if dbFile == "" {
-	//	dbFile = "default.db"
-	//}
-
 	// Проверяем существование файла базы данных
 	_, err := os.Stat(dbFile)
 	install := os.IsNotExist(err)
@@ -40,13 +34,15 @@ func Init(dbFile string) error {
 	// Открываем базу данных
 	DB, err = sql.Open("sqlite", dbFile)
 	if err != nil {
-		fmt.Printf("Failed to open DB: %v\n", err) // логируем ошибку
+		fmt.Printf("Ошибка при открытии базы данных: %v\n", err) // логируем ошибку
 		return err
 	}
-	//defer DB.Close() // Закрываем соединение, когда функция завершится
+
+	defer DB.Close()
+
 	err = DB.Ping()
 	if err != nil {
-		fmt.Printf("Failed to ping DB: %v\n", err)
+		fmt.Printf("База данных не доступна: %v\n", err)
 		return err
 	}
 
@@ -54,7 +50,7 @@ func Init(dbFile string) error {
 	if install {
 		_, err = DB.Exec(schema)
 		if err != nil {
-			fmt.Printf("Failed to create table: %v\n", err)
+			fmt.Printf("Ошибка создания таблицы: %v\n", err)
 			return err
 		}
 	}

@@ -56,25 +56,23 @@ func Tasks(limit int) ([]*Task, error) {
 	return tasks, nil
 }
 
-// GetTask извлекает задачу из базы данных по идентификатору
+// GetTask извлекает задачу из базы данных по id
 func GetTask(id string) (*Task, error) {
-	var task Task
-
+	task := &Task{}
 	query := "SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?"
 	err := DB.QueryRow(query, id).Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
 
 	if err == sql.ErrNoRows {
-		return nil, fmt.Errorf("Задача не найдена")
+		return nil, fmt.Errorf("задача не найдена")
 	}
 
 	if err != nil {
 		return nil, err
 	}
-
-	return &task, nil
+	return task, nil
 }
 
-// UpdateTask обновляет задачу в базе данных
+// UpdateTask обновляет задачу в базе данных по id
 func UpdateTask(task *Task) error {
 	query := "UPDATE scheduler SET date = ?, title = ?, comment = ?, repeat = ? WHERE id = ?"
 	res, err := DB.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
@@ -89,13 +87,13 @@ func UpdateTask(task *Task) error {
 	}
 
 	if count == 0 {
-		return fmt.Errorf("Задача не найдена")
+		return fmt.Errorf("задача не найдена")
 	}
 
 	return nil
 }
 
-// UpdateDate обновляет дату задачи в базе данных
+// UpdateDate обновляет дату задачи в базе данных по id
 func UpdateDate(date string, id string) error {
 	query := "UPDATE scheduler SET date = ? WHERE id = ?"
 	res, err := DB.Exec(query, date, id)
@@ -110,7 +108,7 @@ func UpdateDate(date string, id string) error {
 	}
 
 	if count == 0 {
-		return fmt.Errorf("Задача не найдена")
+		return fmt.Errorf("задача не найдена")
 	}
 
 	return nil
@@ -131,7 +129,7 @@ func DeleteTask(id string) error {
 	}
 
 	if count == 0 {
-		return fmt.Errorf("Задача не найдена")
+		return fmt.Errorf("задача не найдена")
 	}
 
 	return nil

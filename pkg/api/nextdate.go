@@ -8,6 +8,40 @@ import (
 	"time"
 )
 
+// nextDayHandler обрабатывает запросы к /api/nextdate
+func nextDayHandler(w http.ResponseWriter, r *http.Request) {
+
+	if r.Method != http.MethodPost {
+		http.Error(w, "метод не разрешен", http.StatusMethodNotAllowed)
+		return
+	}
+
+	nowStr := r.FormValue("now")
+	dateStr := r.FormValue("date")
+	repeat := r.FormValue("repeat")
+
+	var now time.Time
+	var err error
+
+	if nowStr != "" {
+		now, err = time.Parse(DateFormat, nowStr)
+		if err != nil {
+			http.Error(w, "некорректная дата now", http.StatusBadRequest)
+			return
+		}
+	} else {
+		now = time.Now()
+	}
+
+	nextDate, err := NextDate(now, dateStr, repeat)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	writeJson(w, map[string]string{"next_date": nextDate}, http.StatusOK)
+}
+
 // afterNow проверяет, является ли date больше чем now
 func afterNow(date, now time.Time) bool {
 	return date.After(now)
@@ -58,32 +92,4 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	default:
 		return "", errors.New("неподдерживаемый формат")
 	}
-}
-
-// nextDayHandler обрабатывает запросы к /api/nextdate
-func nextDayHandler(w http.ResponseWriter, r *http.Request) {
-	nowStr := r.FormValue("now")
-	dateStr := r.FormValue("date")
-	repeat := r.FormValue("repeat")
-
-	var now time.Time
-	var err error
-
-	if nowStr != "" {
-		now, err = time.Parse(DateFormat, nowStr)
-		if err != nil {
-			http.Error(w, "некорректная дата now", http.StatusBadRequest)
-			return
-		}
-	} else {
-		now = time.Now()
-	}
-
-	nextDate, err := NextDate(now, dateStr, repeat)
-	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
-		return
-	}
-
-	w.Write([]byte(nextDate))
 }
