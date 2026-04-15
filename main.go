@@ -21,13 +21,6 @@ func main() {
 		log.Fatalf("ошибка при инициализации базы данных: %v", err)
 	}
 
-	// Запускаем сервер
-	log.Printf("Сервер запущен на http://localhost:%s/", port)
-	if err := http.ListenAndServe(":"+port, nil); err != nil {
-		log.Printf("ошибка при запуске сервера: %v", err)
-		os.Exit(1)
-	}
-
 	// Закрываем соединение с базой данных
 	defer db.Close()
 
@@ -38,5 +31,11 @@ func main() {
 
 	// Обработчик для корневого маршрута
 	http.Handle("/", http.FileServer(http.Dir(webDir)))
+	// Запускаем сервер
+	log.Printf("Сервер запущен на http://localhost:%s/", port)
+	if err := http.ListenAndServe(":"+port, nil); err != nil {
+		log.Printf("ошибка при запуске сервера: %v", err)
+		os.Exit(1)
+	}
 
 }
